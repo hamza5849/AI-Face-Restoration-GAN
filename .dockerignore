@@ -1,0 +1,13 @@
+.git/
+**/node_modules/
+**/dist/
+**/__pycache__/
+*.pyc
+.env*
+venv/
+.venv/
+experiments/
+inputs/
+results/
+tests/
+**/*.pth

@@ -1,0 +1,10 @@
+# Installed on Hugging Face Spaces (Python 3.12). Gradio's version is in README.md.
+spaces
+torch==2.13.0
+torchvision==0.28.0
+basicsr==1.4.2
+facexlib==0.3.0
+opencv-python==5.1.0.95
+numpy
+pillow
+setuptools

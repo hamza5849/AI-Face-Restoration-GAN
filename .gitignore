@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+.venv/
+
+# AI models (downloaded automatically)
+*.pth
+*.partial
+
+# Generated images
+/results/
+
+# Frontend
+node_modules/
+dist/
+/build/
+
+# Local settings and logs
+.env
+.env.*
+*.log
+.DS_Store

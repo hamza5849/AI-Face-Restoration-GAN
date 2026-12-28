@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd frontend && npm ci",
+  "buildCommand": "cd frontend && VITE_BACKEND=gradio VITE_API_URL=https://hamza5849-face-restore-ai.hf.space npm run build",
+  "outputDirectory": "frontend/dist"
+}
