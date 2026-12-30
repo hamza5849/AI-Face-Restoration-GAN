@@ -1,88 +1,67 @@
 # FaceRestore AI
 
-A web app that restores blurry, old or low-quality face photos. Upload a photo,
-compare before and after, and download the result.
+A web app that restores blurry, old and low-quality face photos using a GAN
+(Generative Adversarial Network). Upload a photo, compare before and after, and
+download the result.
 
-**Try it: https://hamza5849-face-restore-ai.hf.space**
+**Live demo: https://hamza5849-face-restore-ai.hf.space**
 
-It uses the pretrained [GFPGAN](https://github.com/TencentARC/GFPGAN) v1.4 model,
-a Flask API and a React page.
+## Features
 
-## Run it on your computer
+- Restores every face it finds in a photo
+- Shows the original and restored photos together
+- Downloads the result as a PNG
+- Strength slider to stay closer to the original face
+- Keeps black-and-white photos black and white
+- Doubles the size of photos up to 2048 pixels
+- Works offline after the first start, with or without a GPU
+- Processes photos in memory and never saves them
 
-You need Python 3.11 and Node.js 22 or newer.
+## How it works
 
-```bash
-python -m venv venv
-venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
-pip install -r requirements.txt
-
-cd frontend
-npm install
-npm run build
-cd ..
-
-python backend/app.py
+```mermaid
+flowchart TD
+    A[Upload a photo] --> B[Check the file]
+    B --> C[Find each face]
+    C --> D[Straighten and crop to 512 x 512]
+    D --> E[Restore the face with the GAN]
+    E --> F[Blend the face back into the photo]
+    F --> G[Show before and after]
 ```
 
-Open http://127.0.0.1:5000. The first start downloads the AI models (about 550 MB).
+The GAN is GFPGAN v1.4. It has three main parts:
 
-To work on the page with live reload, keep the backend running and run
-`npm run dev` in `frontend/`, then open http://localhost:5173.
-
-## Run it with Docker
-
-```bash
-docker build -t facerestore .
-docker run -p 8080:8080 facerestore
-```
-
-Open http://localhost:8080. Set the `PORT` variable to use another port.
-
-## The live site
-
-The live site is a [Hugging Face Space](https://huggingface.co/spaces/hamza5849/face-restore-ai)
-on a free shared GPU. It uses the same page and restoration code, started by
-`space/app.py`. To update it, run `sh space/build.sh` and upload the contents of
-`build/space` to the Space.
-
-## API
-
-`POST /restore` with form data:
-
-| Field | Meaning |
+| Part | Job |
 |---|---|
-| `image` | JPG or PNG, up to 10 MB |
-| `strength` | Optional, 0 to 1. Lower values stay closer to the original face. Default 1 |
+| U-Net | Removes damage and reads the shape and features of the face |
+| StyleGAN2 generator | Draws realistic eyes, skin and hair |
+| SFT layers | Connect the two, so the result still looks like the person in the photo |
 
-It returns `{"message", "faces", "image"}`, where `image` is a PNG data URL.
-Errors return `{"error"}`. `GET /health` reports whether the server is ready.
+## Built with
 
-## Command line
+| Part | Tools |
+|---|---|
+| AI model | GFPGAN v1.4, PyTorch |
+| Face detection and blending | facexlib (RetinaFace, ParseNet), OpenCV |
+| Server | Python, Flask |
+| Web page | React, Vite |
 
-```bash
-python inference_gfpgan.py -i inputs/whole_imgs -o results
+## Project structure
+
+```text
+backend/
+  app.py                      Flask server
+  restoration.py              Loads the model, checks and restores photos
+frontend/src/
+  App.jsx                     The web page
+  api.js                      Sends photos to the server
+gfpgan/
+  utils.py                    Finds, restores and blends faces
+  archs/
+    gfpganv1_clean_arch.py    The GFPGAN network (U-Net and SFT)
+    stylegan2_clean_arch.py   The StyleGAN2 generator
+inputs/                       Sample photos
+space/                        Files for the live demo
+tests/                        Automatic tests
+inference_gfpgan.py           Command-line tool
 ```
-
-## Tests
-
-```bash
-pip install pytest
-python -m pytest
-```
-
-## Good to know
-
-- The AI rebuilds missing detail by guessing. The result can look sharp and still
-  differ from the real person, so do not use it to identify anyone.
-- Only faces are restored. The rest of the photo is just enlarged.
-- Photos up to 2048 pixels are doubled in size. Larger ones keep their size, up to
-  4096 pixels.
-- Photos are processed one at a time, in about 20 to 40 seconds each without a GPU.
-- Uploaded photos are processed in memory and never saved.
-
-## Credits
-
-Built on [GFPGAN](https://github.com/TencentARC/GFPGAN) by Tencent ARC, using
-[BasicSR](https://github.com/XPixelGroup/BasicSR) and
-[facexlib](https://github.com/xinntao/facexlib). See [LICENSE](LICENSE).
